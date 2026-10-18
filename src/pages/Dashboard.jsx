@@ -12,6 +12,8 @@ import "./Dashboard.css";
 import { useBudgets } from "../context/BudgetContext";
 import { budgetStatus } from "../utils/budget";
 import BudgetAlert from "../components/BudgetAlert";
+import ScoreRing from "../components/ScoreRing";
+import { useInsights } from "../hooks/useInsights";
 
 const COLORS = [
   "#22d3ee", "#34d399", "#fbbf24", "#f87171", "#a78bfa",
@@ -21,6 +23,7 @@ const COLORS = [
 export default function Dashboard() {
   const { expenses } = useExpenses();
   const { user } = useAuth();
+  const { health } = useInsights();
   const currency = user?.currency ?? "INR";
 
   const stats = useMemo(() => {
@@ -47,20 +50,40 @@ export default function Dashboard() {
 
   const { budgets } = useBudgets();
   const alerts = budgetStatus(budgets, expenses, monthKey(today())).filter((b) => b.status !== "ok");
+  
+  
+if (expenses.length === 0) {
+  return (
+    <div>
+      <h1 className="page-title">Dashboard</h1>
 
-  if (expenses.length === 0) {
-    return (
-      <div>
-        <h1 className="page-title">Dashboard</h1>
-        <EmptyState
-          title="No data yet"
-          
-          message="Add expenses to see your totals and charts."
-          action={<Link to="/expenses" className="btn btn-primary">Go to Expenses</Link>}
-        />
+      <EmptyState
+        title="No data yet"
+        message="Add expenses to see your totals and charts."
+        action={
+          <Link to="/expenses" className="btn btn-primary">
+            Go to Expenses
+          </Link>
+        }
+      />
+
+      <div className="dash-grid">
+        <section className="panel">
+          <h3>Financial health</h3>
+
+          {health.score === null ? (
+            <p className="muted">
+              Set a budget or your monthly income to see your score.
+            </p>
+          ) : (
+            <ScoreRing score={health.score} label={health.label} />
+          )}
+        </section>
       </div>
-    );
-  }
+    </div>
+  );
+}
+
 
   const chartData = {
     labels: stats.entries.map(([c]) => c),
@@ -120,6 +143,20 @@ export default function Dashboard() {
           </ul>
         </section>
       </div>
+
+      
+<section className="panel">
+  <h3>Financial health</h3>
+
+  {health.score === null ? (
+    <p className="muted">
+      Set a budget or your monthly income to see your score.
+    </p>
+  ) : (
+    <ScoreRing score={health.score} label={health.label} />
+  )}
+</section>
+
     </div>
   );
 }

@@ -16,6 +16,7 @@ import "../components/ui.css";
 import "../components/forms.css";
 import "./Dashboard.css";
 import "./Profile.css";
+import { useActivity } from "../hooks/useActivity";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CURRENCIES = [
@@ -53,7 +54,7 @@ export default function Profile() {
   const navigate = useNavigate();
   const { expenses, setExpenses } = useExpenses();
   const { budgets, setBudgets } = useBudgets();
-  const { groups, sharedExpenses, resetGroups, loadDemoGroup } = useGroups();
+  const { groups, sharedExpenses, resetGroups, loadDemoGroup, markActivity } = useGroups();
 
   const [form, setForm] = useState({
     name: user.name,
@@ -258,8 +259,14 @@ export default function Profile() {
         <section className="panel">
           <h3>Your data</h3>
           <div className="row-btns">
-            <button className="btn btn-ghost" disabled={expenses.length === 0}
-              onClick={() => { downloadExpensesCsv(expenses); toast("CSV downloaded"); }}>
+            <button className="btn btn-ghost" 
+            disabled={expenses.length === 0}
+            onClick={() => { 
+              downloadExpensesCsv(expenses); 
+              markActivity("exported");
+              toast("CSV downloaded"); 
+            }}
+          >
               <Download size={14} /> Export expenses (CSV)
             </button>
             <button className="btn btn-ghost" onClick={downloadBackup}>

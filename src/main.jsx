@@ -11,6 +11,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { ExpenseProvider } from "./context/ExpenseContext";
 import { BudgetProvider } from "./context/BudgetContext";
 import { GroupProvider } from "./context/GroupContext";
+import 'virtual:pwa-register';
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -31,3 +32,9 @@ createRoot(document.getElementById("root")).render(
     </BrowserRouter>
   </StrictMode>
 );
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((err) => console.error("SW failed:", err));
+  });
+}

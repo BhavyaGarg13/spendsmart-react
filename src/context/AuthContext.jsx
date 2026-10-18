@@ -1,6 +1,12 @@
 
 import { createContext, useContext } from "react";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { saveData } from "../services/storage";
+import { demoExpenses } from "../data/demoExpenses";
+import { demoBudgets } from "../data/demoBudgets";
+import { demoGroup } from "../data/demoGroup";
+
+const DEMO_EMAIL = "demo@spendsmart.app";
 
 const AuthContext = createContext(null);
 
@@ -46,6 +52,35 @@ export function AuthProvider({ children }) {
     }
 
     setSessionId(found.id);
+    return { ok: true };
+  }
+
+  function startDemo() {
+    let demo = users.find(
+      (u) => u.email.toLowerCase() === DEMO_EMAIL
+    );
+
+    if (!demo) {
+      demo = {
+        id: crypto.randomUUID(),
+        name: "Demo User",
+        email: DEMO_EMAIL,
+        password: "demo1234",
+        currency: "INR",
+        monthlyIncome: 50000,
+      };
+
+      const { group, expenses } = demoGroup(demo.id, demo.name);
+
+      saveData(`${demo.id}:expenses`, demoExpenses());
+      saveData(`${demo.id}:budgets`, demoBudgets());
+      saveData(`${demo.id}:groups`, [group]);
+      saveData(`${demo.id}:sharedExpenses`, expenses);
+
+      setUsers([...users, demo]);
+    }
+
+    setSessionId(demo.id);
     return { ok: true };
   }
 
@@ -109,11 +144,9 @@ export function AuthProvider({ children }) {
 
     const id = sessionId;
 
-    // Remove this user's session and account
     setSessionId(null);
     setUsers((us) => us.filter((u) => u.id !== id));
 
-    // Remove local data stored under this user's prefix
     Object.keys(localStorage)
       .filter((key) => key.startsWith(`spendsmart_${id}:`))
       .forEach((key) => localStorage.removeItem(key));
@@ -127,6 +160,7 @@ export function AuthProvider({ children }) {
         user,
         register,
         login,
+        startDemo,
         logout,
         updateProfile,
         changePassword,
