@@ -72,7 +72,7 @@ export default function SharedExpenseForm({ group, currency, onSubmit, onCancel 
       <div className="field">
         <label htmlFor="s-desc">Description</label>
         <input id="s-desc" value={form.description} placeholder="e.g. Hotel"
-          onChange={(e) => set("description", e.target.value)} />
+          onChange={(e) => set("description", e.target.value)} autoFocus/>
         {errors.description && <p className="field-error">{errors.description}</p>}
       </div>
 
@@ -80,13 +80,13 @@ export default function SharedExpenseForm({ group, currency, onSubmit, onCancel 
         <div className="field">
           <label htmlFor="s-amount">Amount</label>
           <input id="s-amount" type="number" min="0" step="0.01" value={form.amount}
-            onChange={(e) => set("amount", e.target.value)} />
+            onChange={(e) => set("amount", e.target.value)} autoFocus/>
           {errors.amount && <p className="field-error">{errors.amount}</p>}
         </div>
         <div className="field">
           <label htmlFor="s-date">Date</label>
           <input id="s-date" type="date" max={today()} value={form.date}
-            onChange={(e) => set("date", e.target.value)} />
+            onChange={(e) => set("date", e.target.value)} autoFocus/>
           {errors.date && <p className="field-error">{errors.date}</p>}
         </div>
       </div>

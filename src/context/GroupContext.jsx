@@ -81,12 +81,17 @@ export function GroupProvider({ children }) {
     setSharedExpenses((cur) => [...cur, ...expenses]);
     return group.id;
   }
+  
+  function resetGroups() {
+  setGroups([]);
+  setSharedExpenses([]);
+}
 
   return (
     <GroupContext.Provider
       value={{
         groups, sharedExpenses, createGroup, deleteGroup, addMember, removeMember,
-        addSharedExpense, deleteSharedExpense, loadDemoGroup,
+        addSharedExpense, deleteSharedExpense, loadDemoGroup, resetGroups,
       }}
     >
       {children}

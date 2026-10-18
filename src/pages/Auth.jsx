@@ -116,7 +116,7 @@ export default function Auth() {
           {mode === "register" && (
             <div className="field">
               <label htmlFor="name">Full name</label>
-              <input id="name" value={form.name} onChange={set("name")} autoComplete="name" />
+              <input id="name" value={form.name} onChange={set("name")} autoComplete="name" autoFocus/>
               {errors.name && <p className="field-error">{errors.name}</p>}
             </div>
           )}
@@ -124,7 +124,7 @@ export default function Auth() {
           <div className="field">
             <label htmlFor="email">Email</label>
             <input id="email" type="email" value={form.email}
-              onChange={set("email")} autoComplete="email" />
+              onChange={set("email")} autoComplete="email" autoFocus/>
             {errors.email && <p className="field-error">{errors.email}</p>}
           </div>
 
@@ -140,7 +140,7 @@ export default function Auth() {
             <div className="auth-row">
               <label className="check">
                 <input type="checkbox" checked={form.remember}
-                  onChange={(e) => setForm((f) => ({ ...f, remember: e.target.checked }))} />
+                  onChange={(e) => setForm((f) => ({ ...f, remember: e.target.checked }))} autoFocus/>
                 Remember me
               </label>
               <button type="button" className="link-btn"

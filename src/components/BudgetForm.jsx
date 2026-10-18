@@ -45,6 +45,7 @@ export default function BudgetForm({ initial, categories, onSubmit, onCancel }) 
           step="1"
           value={limit}
           onChange={(e) => { setLimit(e.target.value); setError(""); }}
+          autoFocus
         />
         {error && <p className="field-error">{error}</p>}
       </div>

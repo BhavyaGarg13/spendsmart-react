@@ -52,7 +52,12 @@ export default function ExpenseForm({ initial, onSubmit, onCancel }) {
     <form onSubmit={handleSubmit} noValidate>
       <div className="field">
         <label htmlFor="title">Title</label>
-        <input id="title" value={form.title} onChange={(e) => change("title", e.target.value)} />
+        <input 
+        id="title" 
+        value={form.title} 
+        onChange={(e) => change("title", e.target.value)} 
+        autoFocus
+        />
         {errors.title && <p className="field-error">{errors.title}</p>}
       </div>
 
@@ -60,13 +65,15 @@ export default function ExpenseForm({ initial, onSubmit, onCancel }) {
         <div className="field">
           <label htmlFor="amount">Amount</label>
           <input id="amount" type="number" min="0" step="0.01" value={form.amount}
-            onChange={(e) => change("amount", e.target.value)} />
+            onChange={(e) => change("amount", e.target.value)}
+            autoFocus
+            />
           {errors.amount && <p className="field-error">{errors.amount}</p>}
         </div>
         <div className="field">
           <label htmlFor="date">Date</label>
           <input id="date" type="date" max={today()} value={form.date}
-            onChange={(e) => change("date", e.target.value)} />
+            onChange={(e) => change("date", e.target.value)} autoFocus/>
           {errors.date && <p className="field-error">{errors.date}</p>}
         </div>
       </div>
@@ -74,7 +81,7 @@ export default function ExpenseForm({ initial, onSubmit, onCancel }) {
       <div className="field">
         <label htmlFor="merchant">Merchant (e.g. Zomato)</label>
         <input id="merchant" value={form.merchant}
-          onChange={(e) => change("merchant", e.target.value)} />
+          onChange={(e) => change("merchant", e.target.value)} autoFocus/>
       </div>
 
       <div className="form-grid">

@@ -34,7 +34,7 @@ export default function GroupForm({ onSubmit, onCancel }) {
       <div className="field">
         <label htmlFor="g-name">Group name</label>
         <input id="g-name" value={name} placeholder="e.g. Goa Trip"
-          onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: undefined })); }} />
+          onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: undefined })); }} autoFocus/>
         {errors.name && <p className="field-error">{errors.name}</p>}
       </div>
 
@@ -44,7 +44,7 @@ export default function GroupForm({ onSubmit, onCancel }) {
           {members.map((m, i) => (
             <div className="member-input-row" key={i}>
               <input value={m} placeholder={`Member ${i + 1} name`}
-                onChange={(e) => { setMember(i, e.target.value); setErrors((x) => ({ ...x, members: undefined })); }} />
+                onChange={(e) => { setMember(i, e.target.value); setErrors((x) => ({ ...x, members: undefined })); }} autoFocus/>
               {members.length > 1 && (
                 <button type="button" className="icon-btn" aria-label="Remove member"
                   onClick={() => setMembers((cur) => cur.filter((_, idx) => idx !== i))}>

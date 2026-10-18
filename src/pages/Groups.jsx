@@ -147,7 +147,7 @@ export default function Groups() {
 
           <form className="add-member" onSubmit={handleAddMember}>
             <input value={newMember} placeholder="Add a member by name"
-              onChange={(e) => setNewMember(e.target.value)} />
+              onChange={(e) => setNewMember(e.target.value)} autoFocus/>
             <button type="submit" className="btn btn-ghost"><UserPlus size={14} /> Add</button>
           </form>
         </section>

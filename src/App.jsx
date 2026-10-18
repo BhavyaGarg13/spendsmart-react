@@ -1,38 +1,44 @@
-// App.jsx
+
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AppLayout from "./layouts/AppLayout";
-import Home from "./pages/Home";
-import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
-import Expenses from "./pages/Expenses";
-import Budget from "./pages/Budget";
-import Groups from "./pages/Groups";
-import Settlement from "./pages/Settlement";
-import Analytics from "./pages/Analytics";
-import AIInsights from "./pages/AIInsights";
-import Profile from "./pages/Profile";
-import About from "./pages/About";
+
+const Home = lazy(() => import("./pages/Home"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Expenses = lazy(() => import("./pages/Expenses"));
+const Budget = lazy(() => import("./pages/Budget"));
+const Groups = lazy(() => import("./pages/Groups"));
+const Settlement = lazy(() => import("./pages/Settlement"));
+const Analytics = lazy(() => import("./pages/Analytics"));
+const AIInsights = lazy(() => import("./pages/AIInsights"));
+const Profile = lazy(() => import("./pages/Profile"));
+const About = lazy(() => import("./pages/About"));
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/auth" element={<Auth />} />
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/expenses" element={<Expenses />} />
-          <Route path="/budget" element={<Budget />} />
-          <Route path="/groups" element={<Groups />} />
-          <Route path="/settlement" element={<Settlement />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/ai-insights" element={<AIInsights />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/about" element={<About />} />
+    <Suspense fallback={<p style={{ padding: 24 }}>Loading…</p>}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/auth" element={<Auth />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/expenses" element={<Expenses />} />
+            <Route path="/budget" element={<Budget />} />
+            <Route path="/groups" element={<Groups />} />
+            <Route path="/settlement" element={<Settlement />} />
+            <Route path="/analytics" element={<Analytics />} />
+            <Route path="/ai-insights" element={<AIInsights />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/about" element={<About />} />
+          </Route>
         </Route>
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
