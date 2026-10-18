@@ -9,6 +9,8 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
 import { AuthProvider } from "./context/AuthContext";
 import { ExpenseProvider } from "./context/ExpenseContext";
+import { BudgetProvider } from "./context/BudgetContext";
+import { GroupProvider } from "./context/GroupContext";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -17,7 +19,11 @@ createRoot(document.getElementById("root")).render(
         <ToastProvider>
           <AuthProvider>
             <ExpenseProvider>
-          <App />
+              <BudgetProvider>
+                <GroupProvider>
+                  <App />
+                </GroupProvider>
+              </BudgetProvider>
             </ExpenseProvider>
           </AuthProvider>
         </ToastProvider>

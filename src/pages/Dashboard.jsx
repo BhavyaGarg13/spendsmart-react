@@ -9,6 +9,9 @@ import StatCard from "../components/StatCard";
 import EmptyState from "../components/EmptyState";
 import "../components/ui.css";
 import "./Dashboard.css";
+import { useBudgets } from "../context/BudgetContext";
+import { budgetStatus } from "../utils/budget";
+import BudgetAlert from "../components/BudgetAlert";
 
 const COLORS = [
   "#22d3ee", "#34d399", "#fbbf24", "#f87171", "#a78bfa",
@@ -42,12 +45,16 @@ export default function Dashboard() {
     return { allTotal: sum(expenses), thisTotal, lastTotal, change, entries, recent };
   }, [expenses]);
 
+  const { budgets } = useBudgets();
+  const alerts = budgetStatus(budgets, expenses, monthKey(today())).filter((b) => b.status !== "ok");
+
   if (expenses.length === 0) {
     return (
       <div>
         <h1 className="page-title">Dashboard</h1>
         <EmptyState
           title="No data yet"
+          
           message="Add expenses to see your totals and charts."
           action={<Link to="/expenses" className="btn btn-primary">Go to Expenses</Link>}
         />
