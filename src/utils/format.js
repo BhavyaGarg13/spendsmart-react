@@ -1,38 +1,9 @@
-export const today = () => new Date().toLocaleDateString("en-CA");
-export const monthKey = (iso) => iso.slice(0, 7);
-
-export function prevMonthKey(key) {
-  const [y, m] = key.split("-").map(Number);
-  return new Date(y, m - 2, 1).toLocaleDateString("en-CA").slice(0, 7);
-}
-
-export function formatCurrency(amount, currency = "INR") {
-  return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(amount);
-}
-
-export function shiftMonth(key, delta) {
-  const [y, m] = key.split("-").map(Number);
-  return new Date(y, m - 1 + delta, 1).toLocaleDateString("en-CA").slice(0, 7);
-}
-
-export function monthLabel(key) {
-  const [y, m] = key.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString("en-IN", {
-    month: "long",
-    year: "numeric",
-  });
-}
-
-// Days remaining in the month, counting from tomorrow. 0 for past or future months.
-export function daysLeftInMonth(key) {
-  const now = new Date();
-  const current = now.toLocaleDateString("en-CA").slice(0, 7);
-  if (key !== current) return 0;
-  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  return lastDay - now.getDate();
-}
-
+export const today=()=>{const d=new Date();return d.toLocaleDateString('en-CA')}
+export const monthKey=iso=>String(iso||today()).slice(0,7)
+export const shiftMonth=(key,delta)=>{const [y,m]=key.split('-').map(Number);const d=new Date(y,m-1+delta,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+export const prevMonthKey=key=>shiftMonth(key,-1)
+export const monthLabel=key=>{const [y,m]=key.split('-').map(Number);return new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(y,m-1,1))}
+export const daysLeftInMonth=key=>{const now=new Date();if(key!==monthKey())return 0;return new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()}
+export const formatCurrency=(amount=0,currency='INR')=>{const locale=currency==='INR'?'en-IN':'en-US';return new Intl.NumberFormat(locale,{style:'currency',currency,maximumFractionDigits:2}).format(Number(amount)||0)}
+export const formatCompact=n=>{const v=Number(n)||0;return Math.abs(v)>=1000000?`${(v/1000000).toFixed(1)}m`:Math.abs(v)>=1000?`${(v/1000).toFixed(1)}k`:String(Math.round(v))}
+export const uid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`

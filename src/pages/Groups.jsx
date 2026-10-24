@@ -1,222 +1,41 @@
-import { useMemo, useState } from "react";
-import { Plus, Trash2, X, UserPlus } from "lucide-react";
-import { Link } from "react-router-dom";
-import { useGroups } from "../context/GroupContext";
-import { useAuth } from "../context/AuthContext";
-import { useToast } from "../context/ToastContext";
-import { formatCurrency } from "../utils/format";
-import Modal from "../components/Modal";
-import ConfirmDialog from "../components/ConfirmDialog";
-import EmptyState from "../components/EmptyState";
-import GroupForm from "../components/GroupForm";
-import SharedExpenseForm from "../components/SharedExpenseForm";
-import "../components/ui.css";
-import "../components/groups.css";
-import "./Expenses.css";
-import "./Dashboard.css";
+import {useState} from 'react'
+import {Link} from 'react-router-dom'
+import {Plus,Users,Trash2,UserPlus} from 'lucide-react'
+import {PageHeader,Panel,Modal,ConfirmDialog,EmptyState,Field,SelectField,Tabs} from '../components/UI'
+import {useAuth,useGroups,useToast} from '../context/AppContext'
+import {formatCurrency,today} from '../utils/format'
 
-export default function Groups() {
-  const {
-    groups, sharedExpenses, createGroup, deleteGroup, addMember, removeMember,
-    addSharedExpense, deleteSharedExpense, loadDemoGroup,
-  } = useGroups();
-  const { user } = useAuth();
-  const toast = useToast();
-  const currency = user?.currency ?? "INR";
-
-  const [selectedId, setSelectedId] = useState(null);
-  const [groupFormOpen, setGroupFormOpen] = useState(false);
-  const [expenseFormOpen, setExpenseFormOpen] = useState(false);
-  const [newMember, setNewMember] = useState("");
-  const [deletingGroup, setDeletingGroup] = useState(null);
-  const [deletingExpense, setDeletingExpense] = useState(null);
-
-  const selected = groups.find((g) => g.id === selectedId) ?? groups[0] ?? null;
-
-  const expenses = useMemo(
-    () =>
-      selected
-        ? sharedExpenses
-            .filter((e) => e.groupId === selected.id)
-            .sort((a, b) => b.date.localeCompare(a.date))
-        : [],
-    [sharedExpenses, selected]
-  );
-
-  const nameOf = (id) => selected?.members.find((m) => m.id === id)?.name ?? "Unknown";
-  const totalFor = (groupId) =>
-    sharedExpenses
-      .filter((e) => e.groupId === groupId && !e.isSettlement)
-      .reduce((s, e) => s + e.amount, 0);
-
-  function handleCreate(name, others) {
-    const id = createGroup(name, others);
-    setSelectedId(id);
-    setGroupFormOpen(false);
-    toast("Group created");
-  }
-
-  function handleAddMember(e) {
-    e.preventDefault();
-    const res = addMember(selected.id, newMember);
-    if (!res.ok) return toast(res.error, "error");
-    setNewMember("");
-    toast("Member added");
-  }
-
-  function handleRemoveMember(id) {
-    const res = removeMember(selected.id, id);
-    if (!res.ok) toast(res.error, "error");
-  }
-
-  function splitText(e) {
-    if (e.isSettlement) return "";
-    return e.splitType === "custom"
-      ? "Custom split"
-      : `Split equally among ${e.participantIds.length}`;
-  }
-
-  if (groups.length === 0) {
-    return (
-      <div>
-        <h1 className="page-title">Groups</h1>
-        <EmptyState
-          title="No groups yet"
-          message="Create a group to split shared expenses with friends, roommates or a team."
-          action={
-            <div className="empty-actions">
-              <button className="btn btn-primary" onClick={() => setGroupFormOpen(true)}>Create group</button>
-              <button className="btn btn-ghost" onClick={() => { loadDemoGroup(); toast("Demo group loaded"); }}>
-                Load demo group
-              </button>
-            </div>
-          }
-        />
-        <Modal open={groupFormOpen} title="Create group" onClose={() => setGroupFormOpen(false)}>
-          {groupFormOpen && <GroupForm onSubmit={handleCreate} onCancel={() => setGroupFormOpen(false)} />}
-        </Modal>
+export default function Groups(){
+  const {currentUser}=useAuth()
+  const {groups,sharedExpenses,addGroup,updateGroup,deleteGroup,addSharedExpense,deleteSharedExpense,loadDemo}=useGroups()
+  const {toast}=useToast()
+  const [selected,setSelected]=useState(groups[0]?.id||null)
+  const [modal,setModal]=useState(null)
+  const [confirm,setConfirm]=useState(null)
+  const group=groups.find(g=>g.id===selected)||groups[0]
+  const entries=sharedExpenses.filter(e=>e.groupId===group?.id)
+  return <div>
+    <PageHeader title="Groups" description="Keep shared costs clear before they become awkward." actions={<button className="btn btn-primary" onClick={()=>setModal('group')}><Plus size={17}/> New group</button>}/>
+    {!groups.length ? <EmptyState icon={Users} title="No groups yet" message="Create a group for a trip, flat, or team project." action={<div className="flex gap-2"><button className="btn btn-primary" onClick={()=>setModal('group')}>Create group</button><button className="btn btn-ghost" onClick={()=>{loadDemo();toast('Goa Trip loaded')}}>Load demo group</button></div>}/> : <>
+      <div className="grid gap-4 md:grid-cols-3">
+        {groups.map(g=><button key={g.id} aria-pressed={group?.id===g.id} onClick={()=>setSelected(g.id)} className={`card-lift rounded-card border p-5 text-left ${group?.id===g.id?'border-brand bg-brand-soft':'bg-surface'}`}><div className="flex items-start justify-between"><Users size={20} className="text-brand-text"/><span className="text-xs text-muted">{g.members.length} members</span></div><h2 className="mt-5 text-base">{g.name}</h2><p className="mt-1 text-sm text-muted">{formatCurrency(sharedExpenses.filter(e=>e.groupId===g.id&&!e.isSettlement).reduce((s,e)=>s+Number(e.amount||0),0),currentUser.currency)} shared</p></button>)}
       </div>
-    );
-  }
-
-  return (
-    <div>
-      <div className="page-head">
-        <h1>Groups</h1>
-        <button className="btn btn-primary" onClick={() => setGroupFormOpen(true)}>
-          <Plus size={16} /> New group
-        </button>
-      </div>
-
-      <div className="group-cards">
-        {groups.map((g) => (
-          <button key={g.id} className={`group-card ${g.id === selected.id ? "active" : ""}`}
-            onClick={() => setSelectedId(g.id)}>
-            <h3>{g.name}</h3>
-            <p className="muted small">
-              {g.members.length} members · {formatCurrency(totalFor(g.id), currency)}
-            </p>
-          </button>
-        ))}
-      </div>
-
-      <div className="stack">
-        <section className="panel">
-          <div className="panel-head">
-            <h3>{selected.name}: members</h3>
-            <div style={{ display: "flex", gap: 8 }}>
-              <Link to="/settlement" className="btn btn-ghost">View settlement</Link>
-              <button className="btn btn-ghost" onClick={() => setDeletingGroup(selected)}>
-                <Trash2 size={14} /> Delete group
-              </button>
-            </div>
-          </div>
-
-          <div className="members">
-            {selected.members.map((m) => (
-              <span className="member-chip" key={m.id}>
-                {m.name}{m.id === user.id ? " (you)" : ""}
-                {m.id !== user.id && (
-                  <button aria-label={`Remove ${m.name}`} onClick={() => handleRemoveMember(m.id)}>
-                    <X size={14} />
-                  </button>
-                )}
-              </span>
-            ))}
-          </div>
-
-          <form className="add-member" onSubmit={handleAddMember}>
-            <input value={newMember} placeholder="Add a member by name"
-              onChange={(e) => setNewMember(e.target.value)} autoFocus/>
-            <button type="submit" className="btn btn-ghost"><UserPlus size={14} /> Add</button>
-          </form>
-        </section>
-
-        <section className="panel">
-          <div className="panel-head">
-            <h3>Shared expenses</h3>
-            <button className="btn btn-primary" onClick={() => setExpenseFormOpen(true)}>
-              <Plus size={16} /> Add expense
-            </button>
-          </div>
-
-          {expenses.length === 0 ? (
-            <p className="muted">No expenses in this group yet.</p>
-          ) : (
-            <ul className="shared-list">
-              {expenses.map((e) => (
-                <li key={e.id}>
-                  <div>
-                    <p>
-                      {e.description}
-                      {e.isSettlement && <span className="badge">Settlement</span>}
-                    </p>
-                    <p className="muted small">
-                      {e.date} · Paid by {nameOf(e.paidBy)}
-                      {splitText(e) && ` · ${splitText(e)}`}
-                    </p>
-                  </div>
-                  <div className="shared-right">
-                    <strong>{formatCurrency(e.amount, currency)}</strong>
-                    <button className="icon-btn" aria-label="Delete expense" onClick={() => setDeletingExpense(e)}>
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-
-      <Modal open={groupFormOpen} title="Create group" onClose={() => setGroupFormOpen(false)}>
-        {groupFormOpen && <GroupForm onSubmit={handleCreate} onCancel={() => setGroupFormOpen(false)} />}
-      </Modal>
-
-      <Modal open={expenseFormOpen} title="Add shared expense" onClose={() => setExpenseFormOpen(false)}>
-        {expenseFormOpen && (
-          <SharedExpenseForm
-            group={selected}
-            currency={currency}
-            onSubmit={(data) => { addSharedExpense(selected.id, data); setExpenseFormOpen(false); toast("Expense added"); }}
-            onCancel={() => setExpenseFormOpen(false)}
-          />
-        )}
-      </Modal>
-
-      <ConfirmDialog
-        open={Boolean(deletingGroup)}
-        message={deletingGroup ? `Delete "${deletingGroup.name}" and all its expenses?` : ""}
-        onConfirm={() => { deleteGroup(deletingGroup.id); setDeletingGroup(null); setSelectedId(null); toast("Group deleted"); }}
-        onCancel={() => setDeletingGroup(null)}
-      />
-
-      <ConfirmDialog
-        open={Boolean(deletingExpense)}
-        message={deletingExpense ? `Delete "${deletingExpense.description}"?` : ""}
-        onConfirm={() => { deleteSharedExpense(deletingExpense.id); setDeletingExpense(null); toast("Expense deleted"); }}
-        onCancel={() => setDeletingExpense(null)}
-      />
-    </div>
-  );
+      {group&&<div className="mt-6 grid gap-6 lg:grid-cols-[.8fr_1.2fr]">
+        <Panel title={group.name} description={`${group.members.length} members`} actions={<div className="flex gap-2"><Link className="btn btn-ghost" to={`/settlement?group=${group.id}`}>View settlement</Link><button className="icon-btn text-danger" aria-label="Delete group" onClick={()=>setConfirm({type:'group',item:group})}><Trash2 size={16}/></button></div>}>
+          <div className="flex flex-wrap gap-2">{group.members.map(m=><span key={m.id} className="rounded-full border bg-surface-2 px-3 py-2 text-sm">{m.name}{m.id===currentUser.id?' (you)':''}</span>)}</div>
+          <button className="btn btn-ghost mt-5" onClick={()=>setModal('member')}><UserPlus size={16}/> Add member</button>
+        </Panel>
+        <Panel title="Shared expenses" actions={<button className="btn btn-primary" onClick={()=>setModal('expense')}><Plus size={16}/> Add shared expense</button>}>
+          {entries.length===0?<EmptyState title="No shared expenses" message="Add the first shared cost to start a settlement."/>:<div className="divide-y">{entries.map(e=><div className="flex items-center justify-between gap-4 py-4" key={e.id}><div className="min-w-0"><div className="flex items-center gap-2"><p className="truncate font-medium">{e.description}</p>{e.isSettlement&&<span className="rounded-full bg-good-soft px-2 py-1 text-xs text-good">Settlement</span>}</div><p className="mt-1 text-xs text-muted">{e.date} · Paid by {group.members.find(m=>m.id===e.paidBy)?.name||'Unknown'} · {e.splitType==='equal'?`Split equally among ${e.participantIds.length}`:'Custom split'}</p></div><div className="flex items-center gap-3"><strong>{formatCurrency(e.amount,currentUser.currency)}</strong><button className="icon-btn text-danger" aria-label={`Delete ${e.description}`} onClick={()=>setConfirm({type:'expense',item:e})}><Trash2 size={15}/></button></div></div>)}</div>}
+        </Panel>
+      </div>}
+    </>}
+    {modal==='group'&&<GroupModal currentUser={currentUser} onClose={()=>setModal(null)} onSave={g=>{addGroup(g);setModal(null);toast('Group created')}}/>}
+    {modal==='member'&&<MemberModal onClose={()=>setModal(null)} onSave={name=>{if(group.members.some(m=>m.name.toLowerCase()===name.toLowerCase())){toast('That member is already in the group','error');return}updateGroup(group.id,{members:[...group.members,{id:crypto.randomUUID(),name}]});setModal(null);toast('Member added')}}/>}
+    {modal==='expense'&&<SharedExpenseModal group={group} currentUser={currentUser} onClose={()=>setModal(null)} onSave={e=>{addSharedExpense({...e,groupId:group.id});setModal(null);toast('Shared expense added')}}/>}
+    {confirm&&<ConfirmDialog title={confirm.type==='group'?'Delete group?':'Delete shared expense?'} message={confirm.type==='group'?'This deletes the group and all its shared expenses.':'This removes the shared expense from the group.'} onClose={()=>setConfirm(null)} onConfirm={()=>{if(confirm.type==='group')deleteGroup(confirm.item.id);else deleteSharedExpense(confirm.item.id);setConfirm(null);toast('Deleted')}}/>}
+  </div>
 }
+function GroupModal({currentUser,onClose,onSave}){const [name,setName]=useState('');const [members,setMembers]=useState('');return <Modal title="New group" onClose={onClose}><form className="space-y-4" onSubmit={e=>{e.preventDefault();const names=members.split(',').map(x=>x.trim()).filter(Boolean);if(!name.trim()||!names.length)return;onSave({name:name.trim(),members:[{id:currentUser.id,name:currentUser.name},...names.map(n=>({id:crypto.randomUUID(),name:n}))]})}}><Field label="Group name" value={name} onChange={e=>setName(e.target.value)} placeholder="Goa Trip"/><Field label="Other members" value={members} onChange={e=>setMembers(e.target.value)} placeholder="Rahul, Priya" hint="Separate names with commas. Add at least one other member."/><div className="flex justify-end gap-2"><button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-primary">Create group</button></div></form></Modal>}
+function MemberModal({onClose,onSave}){const [name,setName]=useState('');return <Modal title="Add member" onClose={onClose}><form onSubmit={e=>{e.preventDefault();if(name.trim())onSave(name.trim())}} className="space-y-4"><Field label="Member name" value={name} onChange={e=>setName(e.target.value)} autoFocus/><div className="flex justify-end gap-2"><button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-primary">Add member</button></div></form></Modal>}
+function SharedExpenseModal({group,currentUser,onClose,onSave}){const [description,setDescription]=useState('');const [amount,setAmount]=useState('');const [paidBy,setPaidBy]=useState(currentUser.id);const [split,setSplit]=useState('equal');const [participants,setParticipants]=useState(group.members.map(m=>m.id));const [shares,setShares]=useState({});const total=Number(amount||0);const assigned=Object.values(shares).reduce((s,v)=>s+Number(v||0),0);return <Modal title="Add shared expense" onClose={onClose}><form className="space-y-4" onSubmit={e=>{e.preventDefault();if(!(total>0)||!description.trim()||!participants.length)return;const shareObj=Object.fromEntries(participants.map(id=>[id,Number(shares[id]||0)]));if(split==='custom'&&Math.round(assigned*100)!==Math.round(total*100))return;onSave({description:description.trim(),amount:total,paidBy,splitType:split,participantIds:participants,shares:split==='custom'?shareObj:undefined,date:today()})}}><Field label="Description" value={description} onChange={e=>setDescription(e.target.value)} placeholder="Hotel"/><div className="grid gap-4 sm:grid-cols-2"><Field label="Amount" type="number" min="0.01" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="6000"/><SelectField label="Paid by" value={paidBy} onChange={e=>setPaidBy(e.target.value)}>{group.members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</SelectField></div><Tabs items={[{id:'equal',label:'Split equally'},{id:'custom',label:'Custom amounts'}]} value={split} onChange={setSplit}/><div className="space-y-2">{group.members.map(m=><label key={m.id} className="flex items-center justify-between rounded-lg border p-3 text-sm"><span className="flex items-center gap-2"><input type={split==='equal'?'checkbox':'hidden'} checked={participants.includes(m.id)} onChange={e=>setParticipants(p=>e.target.checked?[...p,m.id]:p.filter(id=>id!==m.id))}/>{m.name}</span>{split==='custom'&&<input className="w-28" type="number" min="0" step="0.01" value={shares[m.id]||''} onChange={e=>setShares(s=>({...s,[m.id]:e.target.value}))}/>}</label>)}{split==='custom'&&<p className={`text-xs ${Math.round(assigned*100)===Math.round(total*100)?'text-good':'text-warn'}`}>{Math.round(assigned*100)===Math.round(total*100)?'Shares match the total':`${formatCurrency(Math.abs(total-assigned),currentUser.currency)} still to assign`}</p>}</div><div className="flex justify-end gap-2"><button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-primary">Save expense</button></div></form></Modal>}
