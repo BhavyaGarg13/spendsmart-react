@@ -1,1 +1,52 @@
-{"routes":[{"path":"/","title":"SpendSmart home"},{"path":"/auth","title":"Sign in to SpendSmart"},{"path":"/about","title":"About SpendSmart"},{"path":"/dashboard","title":"Dashboard"},{"path":"/expenses","title":"Expenses"},{"path":"/budget","title":"Budget"},{"path":"/groups","title":"Groups"},{"path":"/settlement","title":"Settlement"},{"path":"/analytics","title":"Analytics"},{"path":"/ai-insights","title":"AI insights"},{"path":"/notes","title":"Notes"},{"path":"/profile","title":"Profile"}]}
+{
+    "routes": [
+        {
+            "path": "/",
+            "title": "SpendSmart home"
+        },
+        {
+            "path": "/auth",
+            "title": "Sign in to SpendSmart"
+        },
+        {
+            "path": "/about",
+            "title": "About SpendSmart"
+        },
+        {
+            "path": "/dashboard",
+            "title": "Dashboard"
+        },
+        {
+            "path": "/expenses",
+            "title": "Expenses"
+        },
+        {
+            "path": "/budget",
+            "title": "Budget"
+        },
+        {
+            "path": "/groups",
+            "title": "Groups"
+        },
+        {
+            "path": "/settlement",
+            "title": "Settlement"
+        },
+        {
+            "path": "/analytics",
+            "title": "Analytics"
+        },
+        {
+            "path": "/ai-insights",
+            "title": "AI insights"
+        },
+        {
+            "path": "/notes",
+            "title": "Notes"
+        },
+        {
+            "path": "/profile",
+            "title": "Profile"
+        }
+    ]
+}
