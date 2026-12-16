@@ -4,7 +4,6 @@ import {Plus,Users,Trash2,UserPlus} from 'lucide-react'
 import {PageHeader,Panel,Modal,ConfirmDialog,EmptyState,Field,SelectField,Tabs} from '../components/UI'
 import {useAuth,useGroups,useToast} from '../context/AppContext'
 import {formatCurrency,today} from '../utils/format'
-
 export default function Groups(){
   const {currentUser}=useAuth()
   const {groups,sharedExpenses,addGroup,updateGroup,deleteGroup,addSharedExpense,deleteSharedExpense,loadDemo}=useGroups()

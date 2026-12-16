@@ -4,6 +4,7 @@ import {clearUserKeys,getData,removeData,saveData} from '../services/storage'
 import {uid} from '../utils/format'
 import {makeDemoBudgets,makeDemoExpenses,makeDemoGroup} from '../data/demoData'
 
+
 const ThemeContext=createContext();const ToastContext=createContext();const AuthContext=createContext();const ExpenseContext=createContext();const BudgetContext=createContext();const GroupContext=createContext()
 export function ThemeProvider({children}){const [theme,setTheme]=useLocalStorage('theme','dark');const toggle=()=>setTheme(t=>t==='dark'?'light':'dark');useMemo(()=>{document.documentElement.dataset.theme=theme},[theme]);return <ThemeContext.Provider value={{theme,setTheme,toggle}}>{children}</ThemeContext.Provider>}
 export const useTheme=()=>useContext(ThemeContext)
